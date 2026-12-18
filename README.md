@@ -1,6 +1,6 @@
-# Liquido
+# LQDO
 
-Static site for Liquido syrups. No build step.
+Static site for LQDO syrups. No build step.
 
 - `index.html`: page markup, styles and UI script
 - `scene3d.js`: three.js product scene (vendored in `vendor/`, loaded through an import map)
@@ -25,7 +25,7 @@ Set these in Vercel, Project Settings, Environment Variables:
 | --- | --- | --- |
 | `RESEND_API_KEY` | yes | `re_...` |
 | `KIT_TO_EMAIL` | yes | `trade@yourdomain.com` |
-| `KIT_FROM_EMAIL` | yes | `Liquido <kits@yourdomain.com>` (domain verified in Resend) |
+| `KIT_FROM_EMAIL` | yes | `LQDO <kits@yourdomain.com>` (domain verified in Resend) |
 | `ALLOWED_ORIGINS` | no | `https://www.yourdomain.com` |
 
 Without them the endpoint answers 503 and the form shows an error. Requests from other origins are refused (CSRF), a hidden field catches bots, and each IP is limited to 5 requests per 10 minutes per function instance.

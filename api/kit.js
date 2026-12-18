@@ -3,7 +3,7 @@
 // Environment variables (Vercel project settings):
 //   RESEND_API_KEY   required  API key from resend.com
 //   KIT_TO_EMAIL     required  inbox that receives requests
-//   KIT_FROM_EMAIL   required  sender on a domain verified in Resend, e.g. "Liquido <kits@yourdomain.com>"
+//   KIT_FROM_EMAIL   required  sender on a domain verified in Resend, e.g. "LQDO <kits@yourdomain.com>"
 //   ALLOWED_ORIGINS  optional  comma-separated extra origins allowed to post (e.g. a custom domain behind a proxy)
 //
 // Response: 200 { ok: true } | 4xx/5xx { ok: false, error: { code, message } }

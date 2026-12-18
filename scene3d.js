@@ -80,21 +80,36 @@ function init() {
   room.dispose();
   pmrem.dispose();
 
-  // One key light for both objects, casting onto the shared floor.
-  const key = new THREE.DirectionalLight(0xffffff, 2.4);
-  key.position.set(-2.2, 9, 5); // high and in front: short shadows that stay in frame
+  // Studio three-point lighting. A lower environment level leaves room for contrast,
+  // so the syrup reads as deep colour rather than flat, evenly lit paint.
+  scene.environmentIntensity = 0.55;
+  // Key: warm, high, front-left. Casts the one shadow onto the shared floor.
+  const key = new THREE.DirectionalLight(0xfff1e0, 3.1);
+  key.position.set(-2.6, 9, 5);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.mapSize.set(2048, 2048);
   key.shadow.camera.left = -4; key.shadow.camera.right = 4;
   key.shadow.camera.top = 7; key.shadow.camera.bottom = -2;
-  key.shadow.radius = 6;
-  key.shadow.bias = -0.0004;
-  const fill = new THREE.DirectionalLight(0xffffff, 0.8);
-  fill.position.set(4, 2, 3);
-  scene.add(key, fill);
+  key.shadow.radius = 5;
+  key.shadow.bias = -0.0003;
+  key.shadow.normalBias = 0.02;
+  // Fill: cool and soft from the right, so the shadow side keeps detail without going grey.
+  const fill = new THREE.DirectionalLight(0xe4ecff, 0.7);
+  fill.position.set(5, 3, 4);
+  // Rims: behind and to each side. They draw bright edges down the glass and light the
+  // syrup from behind, which is what makes coloured liquid glow.
+  const rimL = new THREE.DirectionalLight(0xffffff, 2.2);
+  rimL.position.set(-5, 4, -6);
+  const rimR = new THREE.DirectionalLight(0xffffff, 1.8);
+  rimR.position.set(5, 5, -5);
+  // Sky/ground bounce: a touch of the floor colour from below.
+  const bounce = new THREE.HemisphereLight(0xffffff, 0xf3e6dc, 0.35);
+  scene.add(key, fill, rimL, rimR, bounce);
 
   // Shared floor: receives shadow only, so the page colour shows through.
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.22 }));
+  // The shadow is tinted by the syrup (set per flavor below), never neutral grey.
+  const floorMat = new THREE.ShadowMaterial({ opacity: 0.2, color: 0x3a1018 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), floorMat);
   floor.rotation.x = -Math.PI / 2;
   floor.receiveShadow = true;
   scene.add(floor);
@@ -133,7 +148,7 @@ function init() {
     shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
       float glassFr = pow(1.0 - abs(dot(normalize(normal), normalize(vViewPosition))), 2.5);
       diffuseColor.a = mix(0.03, 0.42, glassFr * glassFr);
-      outgoingLight = mix(outgoingLight, vec3(0.97, 0.99, 1.0), glassFr * 0.2);
+      outgoingLight = mix(outgoingLight, vec3(0.97, 0.99, 1.0), glassFr * 0.12);
       #include <opaque_fragment>`);
   };
   glassMat.customProgramCacheKey = () => 'fresnel-glass';
@@ -152,7 +167,7 @@ function init() {
   const inset = 0.06;
   const liquidPts = [[0, FLOOR - 0.04], [0.3, FLOOR + 0.01], [outline[3][0] - inset, FLOOR + 0.03], ...outline.filter(([, y]) => y > FLOOR + 0.02 && y < LIQUID_MAX + 0.05).map(([x, y]) => [x - inset, y])];
   const bottlePlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1.5);
-  const syrupMat = new THREE.MeshPhysicalMaterial({ color: 0xff5a36, roughness: 0.3, clearcoat: 0.25, envMapIntensity: 0.35, clippingPlanes: [bottlePlane], side: THREE.DoubleSide });
+  const syrupMat = new THREE.MeshPhysicalMaterial({ color: 0xff5a36, roughness: 0.18, clearcoat: 0.6, clearcoatRoughness: 0.08, envMapIntensity: 0.9, sheen: 0.4, sheenRoughness: 0.5, clippingPlanes: [bottlePlane], side: THREE.DoubleSide });
   const syrup = new THREE.Mesh(new THREE.LatheGeometry(toV2(liquidPts), 96), syrupMat);
   syrup.castShadow = true;
   const syrupTopMat = new THREE.MeshPhysicalMaterial({ color: 0xff5a36, roughness: 0.08, clearcoat: 1, side: THREE.DoubleSide });
@@ -434,7 +449,9 @@ function init() {
     state.drink.lerp(state.drinkTarget, k);
     syrupMat.color.copy(state.color).multiplyScalar(0.78);
     baseMat.color.copy(state.color).lerp(new THREE.Color(1, 1, 1), 0.55);
-    syrupMat.emissive.copy(state.color).multiplyScalar(0.08);
+    syrupMat.emissive.copy(state.color).multiplyScalar(0.12); // light passing through the syrup
+    syrupMat.sheenColor.copy(state.color).offsetHSL(0, 0, 0.15);
+    floorMat.color.copy(state.color).multiplyScalar(0.25);
     stripMat.color.copy(state.color);
     syrupTopMat.color.copy(state.color).offsetHSL(0, 0, 0.04);
     tinPaint.color.copy(state.color);
