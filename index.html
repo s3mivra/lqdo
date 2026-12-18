@@ -92,8 +92,9 @@ button{font:inherit;color:inherit}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s var(--ease);cursor:grab;touch-action:pan-y}
 .scene canvas:active{cursor:grabbing}
 .scene.is-3d canvas{opacity:1}
-.scene.is-3d .still{opacity:0}
-.still{position:absolute;inset:0;margin:auto;width:min(100%,520px);height:100%;transition:opacity .4s}
+/* The photo is only a fallback: hidden unless WebGL is unavailable, so it never sits behind the 3D scene. */
+.still{position:absolute;inset:0;margin:auto;width:min(100%,520px);height:100%;opacity:0;visibility:hidden;transition:opacity .4s}
+.scene.no-3d .still{opacity:1;visibility:visible}
 .opening .action{grid-area:action;justify-self:end;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:-8px}
 .opening .action small{font-size:15px;color:var(--ink-2)}
 @media (max-width:860px){
@@ -556,5 +557,6 @@ footer nav{display:flex;gap:20px;flex-wrap:wrap}
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
 <script type="module" src="scene3d.js"></script>
+<script>/* If the 3D module never starts (blocked or unsupported), fall back to the photo. */setTimeout(() => { const h = document.querySelector('.scene'); if (h && !h.classList.contains('is-3d')) h.classList.add('no-3d'); }, 6000);</script>
 </body>
 </html>

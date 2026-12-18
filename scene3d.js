@@ -53,7 +53,8 @@ function init() {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch {
-    return; // No WebGL: the still image stays.
+    host.classList.add('no-3d'); // No WebGL: show the photo instead.
+    return;
   }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -507,11 +508,12 @@ function init() {
   io.observe(host);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loop(); });
 
-  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); running = false; host.classList.remove('is-3d'); });
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); running = false; host.classList.replace('is-3d', 'no-3d'); });
   canvas.addEventListener('webglcontextrestored', () => location.reload());
 
   resize();
   frame(performance.now());
+  host.classList.remove('no-3d');
   host.classList.add('is-3d');
   loop();
 }
