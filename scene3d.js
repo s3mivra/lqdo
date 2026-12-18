@@ -133,7 +133,11 @@ function init() {
   const LIQUID_MAX = (BASE - 292) * PX; // syrup stops at the shoulder; the neck shows clear glass
   const radiusAt = radiusOn(outline);
   const productPivot = new THREE.Group();
-  productPivot.position.x = 0.75;
+  // The pouch is wider than the bottle: it stands further from the glass so they never touch,
+  // even mid-spin, and the whole set shifts left to stay centred.
+  const WIDE = host.dataset.pack === 'pouch';
+  productPivot.position.x = WIDE ? 1.8 : 0.75;
+  set.position.x = WIDE ? -0.45 : 0;
   set.add(productPivot);
 
   const bottle = new THREE.Group();
@@ -281,7 +285,6 @@ function init() {
   const pouch = new THREE.Group();
   pouch.name = 'powderPouch';
   pouch.visible = false;
-  pouch.position.x = 0.35;
   productPivot.add(pouch);
   const P_W = 3.0, P_H = 4.7, P_D = 1.55, SEAL = 0.035;
   const pouchGeo = new THREE.BoxGeometry(P_W, P_H, P_D, 48, 72, 8);
@@ -479,7 +482,7 @@ function init() {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     // Fit a 5.2 x 4.2 world box (the pair plus floor margin) inside the view.
-    const fitH = Math.max(6.9, 5.4 / camera.aspect);
+    const fitH = Math.max(6.9, (WIDE ? 7 : 5.4) / camera.aspect);
     const dist = fitH / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     camera.position.set(0, 2.95 + dist * 0.1, dist);
     target.set(0, 2.95, 0);
