@@ -2,8 +2,9 @@
 
 Static site for LQDO syrups. No build step.
 
-- `index.html`: page markup, styles and UI script
-- `scene3d.js`: three.js product scene (vendored in `vendor/`, loaded through an import map)
+- `index.html`, `syrups.html`, `powders.html`, `recipes.html`, `kit.html`: the pages
+- `css/site.css`, `js/site.js`: shared styles and script (each script block runs only where its markup exists)
+- `scene3d.js`: three.js product scene, bottle or 1 kg pouch per `data-pack` (vendored in `vendor/`, loaded through an import map)
 - `privacy.html`: privacy policy
 - `vercel.json`: headers and caching for Vercel
 

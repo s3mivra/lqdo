@@ -1,16 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PRODUCTS, buildEmail, createRateLimiter, escapeHtml, isAllowedOrigin, parseKitRequest } from '../api/_lib/kit.js';
+import { PRODUCTS, SYRUPS, buildEmail, createRateLimiter, escapeHtml, isAllowedOrigin, parseKitRequest } from '../api/_lib/kit.js';
 
 test('accepts a valid request and dedupes items', () => {
   const r = parseKitRequest({ email: ' a@b.co ', consent: true, items: ['Lime syrup', 'Lime syrup'] });
   assert.deepEqual(r, { ok: true, value: { email: 'a@b.co', items: ['Lime syrup'], consent: true } });
 });
 
-test('empty kit means all three', () => {
+test('empty kit means the three syrups', () => {
   const r = parseKitRequest({ email: 'a@b.co', consent: true, items: [] });
   assert.ok(r.ok);
-  assert.deepEqual(r.value.items, [...PRODUCTS]);
+  assert.deepEqual(r.value.items, [...SYRUPS]);
+});
+
+test('accepts powders alongside syrups', () => {
+  const r = parseKitRequest({ email: 'a@b.co', consent: true, items: ['Lime powder', 'Vanilla syrup'] });
+  assert.deepEqual(r.value.items, ['Lime powder', 'Vanilla syrup']);
 });
 
 test('rejects bad input with the right codes', () => {
@@ -30,7 +35,7 @@ test('rejects bad input with the right codes', () => {
 test('email HTML is escaped', () => {
   assert.equal(escapeHtml(`<a href="x">'&'</a>`), '&lt;a href=&quot;x&quot;&gt;&#39;&amp;&#39;&lt;/a&gt;');
   const mail = buildEmail({ email: 'a@b.co', items: ['Lime syrup'], consent: true }, new Date(0));
-  assert.equal(mail.subject, 'Sample kit request: 1 syrup');
+  assert.equal(mail.subject, 'Sample kit request: 1 item');
   assert.match(mail.text, /1970-01-01T00:00:00.000Z/);
 });
 

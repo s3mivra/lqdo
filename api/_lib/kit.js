@@ -1,7 +1,9 @@
 // Pure request handling for the sample-kit form. No I/O here, so it is unit-testable;
 // api/kit.js wires it to the network.
 
-export const PRODUCTS = Object.freeze(['Raspberry syrup', 'Vanilla syrup', 'Lime syrup']);
+export const SYRUPS = Object.freeze(['Raspberry syrup', 'Vanilla syrup', 'Lime syrup']);
+export const POWDERS = Object.freeze(['Raspberry powder', 'Vanilla powder', 'Lime powder']);
+export const PRODUCTS = Object.freeze([...SYRUPS, ...POWDERS]);
 export const MAX_BODY_BYTES = 4096;
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 
@@ -37,7 +39,7 @@ export function parseKitRequest(body) {
     picked.add(item);
   }
 
-  return { ok: true, value: { email: cleanEmail, items: picked.size ? [...picked] : [...PRODUCTS], consent: true } };
+  return { ok: true, value: { email: cleanEmail, items: picked.size ? [...picked] : [...SYRUPS], consent: true } };
 }
 
 const HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
@@ -51,7 +53,7 @@ export const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => HTML_ESCAP
 export function buildEmail(req, now = new Date()) {
   const lines = req.items.map((i) => `- ${i}`).join('\n');
   return {
-    subject: `Sample kit request: ${req.items.length} syrup${req.items.length > 1 ? 's' : ''}`,
+    subject: `Sample kit request: ${req.items.length} item${req.items.length > 1 ? 's' : ''}`,
     text: `New sample kit request\n\nFrom: ${req.email}\nItems:\n${lines}\nMarketing consent: yes\nReceived: ${now.toISOString()}\n`,
     html: `<p>New sample kit request</p><p><strong>From:</strong> ${escapeHtml(req.email)}</p>`
       + `<p><strong>Items:</strong></p><ul>${req.items.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ul>`

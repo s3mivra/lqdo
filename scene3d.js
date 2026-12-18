@@ -1,7 +1,8 @@
-// LQDO opening scene: the product (syrup bottle or powder tin) beside the drink it makes.
+// LQDO opening scene: the product (syrup bottle or 1 kg powder pouch) beside the drink it makes.
 // Both stand on one floor under one light. The glass is the reference and holds still;
 // flavor changes swap only the pack and recolor the drink.
 // Listens for `lqdo:flavor` ({ color, drink, fill, name, pack }) from the page script.
+// The starting pack comes from the host element's data-pack attribute.
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
 
@@ -274,45 +275,94 @@ function init() {
 
   bottle.add(glassBase, syrup, syrupTop.mesh, bubbleMesh, bottleLabel, bottleGlass, strip, cap);
 
-  // ---------------- Powder tin ----------------
-  const tin = new THREE.Group();
-  tin.name = 'powderTin';
-  tin.visible = false;
-  productPivot.add(tin);
-  const TIN_H = 1.7;
-  const tinPaint = new THREE.MeshPhysicalMaterial({ color: 0xff5a36, metalness: 0.35, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.2 });
-  const steel = new THREE.MeshStandardMaterial({ color: 0xd9d4cc, metalness: 1, roughness: 0.28 });
-  const tinBody = new THREE.Mesh(new THREE.LatheGeometry(toV2([[0, 0], [0.96, 0], [1.0, 0.04], [1.0, TIN_H - 0.04], [0.97, TIN_H], [0.93, TIN_H], [0.93, 0.08]]), 96), tinPaint);
-  tinBody.castShadow = true;
-  const rimGeo = new THREE.TorusGeometry(0.965, 0.035, 12, 96);
-  rimGeo.rotateX(Math.PI / 2);
-  const tinRim = new THREE.Mesh(rimGeo, steel);
-  tinRim.position.y = TIN_H;
-  const powderGeo = new THREE.CircleGeometry(0.93, 72);
-  powderGeo.rotateX(-Math.PI / 2);
+  // ---------------- Powder pouch (1 kg stand-up pouch) ----------------
+  // A box whose vertices are pinched into a pouch: a round gusset at the bottom, flattening
+  // to a heat-sealed strip at the top, with the side seams squeezed thin.
+  const pouch = new THREE.Group();
+  pouch.name = 'powderPouch';
+  pouch.visible = false;
+  pouch.position.x = 0.35;
+  productPivot.add(pouch);
+  const P_W = 3.0, P_H = 4.7, P_D = 1.55, SEAL = 0.035;
+  const pouchGeo = new THREE.BoxGeometry(P_W, P_H, P_D, 48, 72, 8);
+  pouchGeo.translate(0, P_H / 2, 0);
   {
-    const pos = powderGeo.attributes.position;
+    const pos = pouchGeo.attributes.position;
+    const smooth = (a, b, x) => { const t = THREE.MathUtils.clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
     for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i), z = pos.getZ(i), d = Math.hypot(x, z) / 0.93;
-      pos.setY(i, (1 - d * d) * 0.16 + Math.sin(x * 9) * Math.cos(z * 7) * 0.012);
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      const u = x / (P_W / 2), v = y / P_H;
+      const body = 1 - smooth(0.42, 0.9, v);             // full at the gusset, flat at the seal
+      const side = Math.sqrt(Math.max(0, 1 - u ** 6));    // pillow toward the side seams
+      const crinkle = Math.sin(v * 23 + u * 4) * Math.cos(u * 9) * 0.01 * body;
+      const half = Math.max(SEAL, (P_D / 2) * body * side) + crinkle;
+      pos.setZ(i, Math.sign(z || 1) * half);
+      // The filled body pulls the side seams in a little.
+      pos.setX(i, x * (1 - 0.05 * body * (1 - Math.abs(v - 0.3))));
     }
-    powderGeo.computeVertexNormals();
+    pouchGeo.computeVertexNormals();
   }
-  const powderMat = new THREE.MeshStandardMaterial({ color: 0x2fd39a, roughness: 1 });
-  const powder = new THREE.Mesh(powderGeo, powderMat);
-  powder.position.y = TIN_H - 0.22;
-  const lid = new THREE.Group();
-  const lidTop = new THREE.Mesh(new THREE.CylinderGeometry(1.03, 1.03, 0.05, 96), tinPaint);
-  const lidSkirt = new THREE.Mesh(new THREE.CylinderGeometry(1.03, 1.03, 0.22, 96, 1, true), steel);
-  lidSkirt.position.y = -0.1;
-  lidTop.castShadow = lidSkirt.castShadow = true;
-  lid.add(lidTop, lidSkirt);
-  // Lid leans against the tin, resting on the floor.
-  lid.position.set(0.95, 0.98, -0.75);
-  lid.rotation.set(0, 0.5, 1.2);
-  const tinLabel = new THREE.Mesh(new THREE.CylinderGeometry(1.004, 1.004, 0.62, 96, 1, true, -Math.PI * 0.4, Math.PI * 0.8), labelMat);
-  tinLabel.position.y = 0.8;
-  tin.add(tinBody, tinRim, powder, lid, tinLabel);
+  const pouchCanvas = document.createElement('canvas');
+  pouchCanvas.width = 900; pouchCanvas.height = 1410;
+  const pouchTex = new THREE.CanvasTexture(pouchCanvas);
+  pouchTex.colorSpace = THREE.SRGBColorSpace;
+  pouchTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const pouchFace = new THREE.MeshPhysicalMaterial({ map: pouchTex, roughness: 0.38, clearcoat: 0.45, clearcoatRoughness: 0.25, envMapIntensity: 0.8 });
+  const pouchSide = new THREE.MeshPhysicalMaterial({ color: 0xc8143f, roughness: 0.4, clearcoat: 0.45, clearcoatRoughness: 0.25 });
+  const pouchMesh = new THREE.Mesh(pouchGeo, [pouchSide, pouchSide, pouchSide, pouchSide, pouchFace, pouchFace]);
+  pouchMesh.castShadow = true;
+  pouch.add(pouchMesh);
+
+  // Pouch artwork in the same system as the bottle label: flavor color all over, a white
+  // label panel with the monogram, the condensed flavor name and the chevron band.
+  let pouchSpec = { name: 'Raspberry', color: '#c8143f' };
+  let pouchColor = cssColor(pouchSpec.color);
+  const drawPouch = (spec = pouchSpec) => {
+    pouchSpec = spec;
+    pouchColor = cssColor(spec.color);
+    const W = pouchCanvas.width, H = pouchCanvas.height, c = pouchCanvas.getContext('2d');
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.fillStyle = spec.color; c.fillRect(0, 0, W, H);
+    const sheen = c.createLinearGradient(0, 0, W, 0);
+    sheen.addColorStop(0, 'rgba(0,0,0,.18)'); sheen.addColorStop(0.35, 'rgba(255,255,255,.08)'); sheen.addColorStop(1, 'rgba(0,0,0,.2)');
+    c.fillStyle = sheen; c.fillRect(0, 0, W, H);
+    // Heat seal: fine ribs across the top, then the zip line.
+    c.fillStyle = 'rgba(0,0,0,.14)';
+    for (let y = 18; y < 110; y += 9) c.fillRect(0, y, W, 3);
+    c.fillStyle = 'rgba(255,255,255,.35)'; c.fillRect(0, 170, W, 5);
+    c.fillStyle = 'rgba(0,0,0,.2)'; c.fillRect(0, 176, W, 4);
+    // Label panel.
+    const px = 150, pw = W - 300, top = 270, bottom = 1240;
+    c.fillStyle = '#fbfaf7';
+    c.beginPath(); c.moveTo(px + 30, top); c.lineTo(px + pw - 30, top); c.lineTo(px + pw, top + 30); c.lineTo(px + pw, bottom);
+    c.lineTo(px + pw / 2, bottom + 50); c.lineTo(px, bottom); c.lineTo(px, top + 30); c.closePath(); c.fill();
+    c.fillStyle = 'rgba(0,0,0,.03)';
+    for (let x = px; x < px + pw; x += 8) c.fillRect(x, top, 2, bottom - top);
+    if (logo.complete && logo.naturalWidth) c.drawImage(tinted(logo, spec.color, 110, 172), W / 2 - 55, top + 50);
+    c.textAlign = 'center'; c.fillStyle = spec.color;
+    c.font = '600 44px Figtree, sans-serif'; c.letterSpacing = '14px'; c.fillText('LQDO', W / 2 + 7, top + 275); c.letterSpacing = '0px';
+    c.fillStyle = '#111';
+    let size = 150;
+    const title = spec.name.toUpperCase();
+    do { c.font = `700 ${size}px Oswald, "Arial Narrow", sans-serif`; size -= 4; } while (c.measureText(title).width > pw - 70 && size > 60);
+    c.fillText(title, W / 2, top + 470);
+    c.font = '600 56px Oswald, "Arial Narrow", sans-serif'; c.letterSpacing = '6px';
+    c.fillText('DRINK POWDER', W / 2 + 3, top + 550); c.letterSpacing = '0px';
+    c.fillStyle = spec.color; c.fillRect(W / 2 - 90, top + 600, 180, 5);
+    // Chevron band with origin and net weight.
+    c.beginPath(); c.moveTo(px, bottom - 210); c.lineTo(px + pw / 2, bottom - 250); c.lineTo(px + pw, bottom - 210);
+    c.lineTo(px + pw, bottom); c.lineTo(px + pw / 2, bottom + 50); c.lineTo(px, bottom); c.closePath(); c.fill();
+    c.fillStyle = '#fff'; c.font = '600 36px Figtree, sans-serif'; c.letterSpacing = '3px';
+    c.fillText('CRAFTED IN THE', W / 2, bottom - 140); c.fillText('PHILIPPINES', W / 2, bottom - 95);
+    c.font = '700 44px Figtree, sans-serif'; c.fillText('NET WT 1 KG', W / 2, bottom - 25);
+    c.letterSpacing = '0px';
+    pouchTex.needsUpdate = true;
+  };
+  const redrawPouch = () => drawPouch();
+  logo.addEventListener('load', redrawPouch);
+  document.fonts?.ready.then(redrawPouch);
+  const packs = { bottle, pouch };
+  const showPack = (p) => { for (const [k, g] of Object.entries(packs)) g.visible = k === p; };
 
   // ---------------- Reference: the drink in a tumbler ----------------
   const drinkPivot = new THREE.Group();
@@ -354,7 +404,7 @@ function init() {
 
   // ---------------- State ----------------
   const state = {
-    pack: 'bottle', packTarget: 'bottle', swap: 1,
+    pack: host.dataset.pack || 'bottle', packTarget: host.dataset.pack || 'bottle', swap: 1,
     fill: 0.99, fillTarget: 0.99,
     color: cssColor('#da1221'), colorTarget: null,
     drink: cssColor('#f08aa0'), drinkTarget: null,
@@ -364,15 +414,18 @@ function init() {
   state.drinkTarget = state.drink.clone();
   drawLabel();
   useLabel('img/label-raspberry.webp');
+  showPack(state.pack);
+  drawPouch();
 
   addEventListener('lqdo:flavor', (e) => {
-    const { color, drink: drinkColor, fill: f, label, pack = 'bottle' } = e.detail;
+    const { color, drink: drinkColor, fill: f, label, pack = 'bottle', name, field } = e.detail;
     state.colorTarget = cssColor(color);
     state.drinkTarget = cssColor(drinkColor);
     state.fillTarget = THREE.MathUtils.clamp(f, 0.2, 0.97);
     state.sloshV += 0.09;
     if (pack !== state.packTarget) { state.packTarget = pack; state.swap = reduce ? 1 : -1; }
-    if (reduce) { state.pack = pack; bottle.visible = pack === 'bottle'; tin.visible = pack === 'tin'; }
+    if (reduce) { state.pack = pack; showPack(pack); }
+    if (name) drawPouch({ name, color: field || color });
     if (label) drawLabel(label);
     useLabel(e.detail.labelImg);
     if (!running) frame(performance.now()); // reduced motion: draw the new still
@@ -454,8 +507,7 @@ function init() {
     floorMat.color.copy(state.color).multiplyScalar(0.25);
     stripMat.color.copy(state.color);
     syrupTopMat.color.copy(state.color).offsetHSL(0, 0, 0.04);
-    tinPaint.color.copy(state.color);
-    powderMat.color.copy(state.color).offsetHSL(0, -0.1, 0.06);
+    pouchSide.color.copy(pouchColor).multiplyScalar(0.9);
     settleMat.color.copy(state.color);
     drinkMat.color.copy(state.drink);
     drinkTopMat.color.copy(state.drink).offsetHSL(0, 0, 0.03);
@@ -469,8 +521,7 @@ function init() {
       state.swap = Math.min(1, state.swap + dt * 3.2);
       if (state.swap >= 0 && state.pack !== state.packTarget) {
         state.pack = state.packTarget;
-        bottle.visible = state.pack === 'bottle';
-        tin.visible = state.pack === 'tin';
+        showPack(state.pack);
       }
     }
     const s = state.swap;

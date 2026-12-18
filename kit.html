@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample kit | LQDO</title>
+<meta name="description" content="Request a LQDO sample kit of syrups and drink powders for your café or bar.">
+<meta name="theme-color" content="#fbf3f4">
+<link rel="canonical" href="https://lqdo.example/kit">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LQDO">
+<meta property="og:title" content="Sample kit | LQDO">
+<meta property="og:description" content="Request a LQDO sample kit of syrups and drink powders for your café or bar.">
+<meta property="og:url" content="https://lqdo.example/kit">
+<meta property="og:image" content="https://lqdo.example/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A LQDO raspberry syrup bottle beside an iced drink made with it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/logo-mark.png">
+<link rel="stylesheet" href="fonts/figtree.css">
+<link rel="preload" href="fonts/oswald-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <nav class="wrap" aria-label="Primary">
+    <a class="brand" href="./" rel="home"><img src="img/logo-mark.png" alt="" width="28" height="44"><span>LQDO</span></a>
+    <ul class="links">
+      <li><a href="syrups.html">Syrups</a></li>
+      <li><a href="powders.html">Powders</a></li>
+      <li><a href="recipes.html">Recipes</a></li>
+      <li><a href="kit.html" aria-current="page">Sample kit<span class="kit-count" id="kitCount"></span></a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+<section class="section" id="kit" aria-labelledby="kit-title">
+  <div class="wrap">
+    <div class="head">
+      <h1 id="kit-title" style="font-size:clamp(56px,9vw,128px)">Your sample kit</h1>
+      <p>Add syrups from the range, or leave the kit empty and we will send all three.</p>
+    </div>
+    <div class="kit">
+      <div class="kit-view" aria-live="polite">
+        <div class="kit-shelf" id="kitShelf"></div>
+        <ul class="kit-list" id="kitList"></ul>
+      </div>
+      <form class="request" novalidate>
+        <div class="hp" aria-hidden="true"><label for="company">Company</label><input id="company" name="company" type="text" tabindex="-1" autocomplete="off"></div>
+        <div class="field">
+          <label for="email">Work email <span aria-hidden="true">*</span></label>
+          <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-err">
+          <div class="err" id="email-err" role="alert"></div>
+        </div>
+        <div>
+          <label class="consent"><input type="checkbox" id="consent" required aria-describedby="consent-err"><span>Email me trade pricing and new flavors. Unsubscribe any time. Read the <a href="privacy.html">privacy policy</a>.</span></label>
+          <div class="err" id="consent-err" role="alert"></div>
+        </div>
+        <button class="ts-button" type="submit" id="submitBtn">Request all three</button>
+        <p class="next">What happens next: we reply with trade pricing and confirm a delivery address before the kit ships.</p>
+        <p class="status" id="formStatus" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 LQDO</span>
+    <nav aria-label="Legal"><a href="privacy.html">Privacy policy</a><span>trade@lqdo.example</span></nav>
+  </div>
+</footer>
+
+<script src="js/site.js"></script>
+</body>
+</html>

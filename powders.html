@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drink powders | LQDO</title>
+<meta name="description" content="LQDO raspberry, vanilla and lime drink powders in 1 kg pouches, crafted in the Philippines.">
+<meta name="theme-color" content="#fbf3f4">
+<link rel="canonical" href="https://lqdo.example/powders">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LQDO">
+<meta property="og:title" content="Drink powders | LQDO">
+<meta property="og:description" content="LQDO raspberry, vanilla and lime drink powders in 1 kg pouches, crafted in the Philippines.">
+<meta property="og:url" content="https://lqdo.example/powders">
+<meta property="og:image" content="https://lqdo.example/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A LQDO 1 kg drink powder pouch.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/logo-mark.png">
+<link rel="stylesheet" href="fonts/figtree.css">
+<link rel="preload" href="fonts/oswald-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body data-pack="pouch">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <nav class="wrap" aria-label="Primary">
+    <a class="brand" href="./" rel="home"><img src="img/logo-mark.png" alt="" width="28" height="44"><span>LQDO</span></a>
+    <ul class="links">
+      <li><a href="syrups.html">Syrups</a></li>
+      <li><a href="powders.html" aria-current="page">Powders</a></li>
+      <li><a href="recipes.html">Recipes</a></li>
+      <li><a href="kit.html">Sample kit<span class="kit-count" id="kitCount"></span></a></li>
+    </ul>
+  </nav>
+</header>
+
+<svg class="wipe" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="wipePath" d="M0 100 V100 H100 V100Z"/></svg>
+
+<main id="main">
+<section class="opening" id="top" aria-labelledby="title">
+  <h1 id="title"><span class="w" style="--i:0">Drink</span> <span class="w" style="--i:1">powders</span></h1>
+  <p class="context" id="flavorDesc">Raspberry drink powder in a 1 kg pouch, the same flavor as the syrup. Mix it into milk, water or a blended drink.</p>
+
+  <div class="choice">
+    <h2 id="choose">Choose a flavor</h2>
+    <div class="flavors" role="group" aria-labelledby="choose" id="flavors"></div>
+  </div>
+
+  <div class="scene" data-pack="pouch">
+    <canvas id="scene3d" tabindex="-1"></canvas>
+    
+  </div>
+
+  <div class="action">
+    <a class="ts-button" href="kit.html">Build a sample kit</a>
+    <small>For cafés, bars and restaurants</small>
+  </div>
+</section>
+
+<section class="section" id="powders" aria-labelledby="pw-title">
+  <div class="wrap">
+    <div class="head"><h2 id="pw-title">The pouches</h2><p class="muted">Three flavors, each in a resealable 1 kg stand-up pouch. Ask for mixing directions in your kit request.</p></div>
+    <ul class="pouches" data-shelf="powder" data-draw="true" aria-label="Drink powders"></ul>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 LQDO</span>
+    <nav aria-label="Legal"><a href="privacy.html">Privacy policy</a><span>trade@lqdo.example</span></nav>
+  </div>
+</footer>
+
+<script src="js/site.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="scene3d.js"></script>
+<script>/* If the 3D module never starts (blocked or unsupported), fall back to the photo. */setTimeout(() => { const h = document.querySelector('.scene'); if (h && !h.classList.contains('is-3d')) h.classList.add('no-3d'); }, 6000);</script>
+</body>
+</html>
