@@ -484,7 +484,7 @@ function init() {
   canvas.addEventListener('dblclick', () => flick(1));
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', '3D Liquido bottle beside a drink made with it. Drag, double-click or use the arrow keys to spin the bottle.');
+  canvas.setAttribute('aria-label', '3D LQDO bottle beside a drink made with it. Drag, double-click or use the arrow keys to spin the bottle.');
   canvas.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); flick(e.key === 'ArrowRight' ? 0.5 : -0.5); }
     else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flick(1); }
@@ -498,10 +498,15 @@ function init() {
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     // Fit a 5.2 x 4.2 world box (the pair plus floor margin) inside the view.
-    const fitH = Math.max(6.9, (WIDE ? 7 : 5.4) / camera.aspect);
+    // Portrait screens frame tighter: the product fills the height and the glass may sit
+    // partly out of frame, instead of both shrinking to fit the narrow width.
+    const narrow = camera.aspect < 0.95;
+    const fitW = WIDE ? (narrow ? 5.6 : 7) : (narrow ? 3.9 : 5.4);
+    const cx = narrow ? (WIDE ? 0.55 : 0.05) : 0;
+    const fitH = Math.max(narrow ? 6.6 : 6.9, fitW / camera.aspect);
     const dist = fitH / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-    camera.position.set(0, 2.95 + dist * 0.1, dist);
-    target.set(0, 2.95, 0);
+    camera.position.set(cx, 2.95 + dist * 0.1, dist);
+    target.set(cx, 2.95, 0);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
     if (!running) frame(performance.now());

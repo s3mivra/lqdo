@@ -76,7 +76,7 @@ button{font:inherit;color:inherit}
 .opening .action small{font-size:15px;color:var(--ink-2)}
 @media (max-width:860px){
   .opening{grid-template-columns:minmax(0,1fr);grid-template-areas:"title" "context" "scene" "choice" "action";min-height:0}
-  .scene{min-height:46svh}
+  .scene{min-height:min(64svh,560px)}
   .opening .action{justify-self:start;margin-top:0}
 }
 @media (prefers-reduced-motion:no-preference){

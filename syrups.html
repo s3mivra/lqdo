@@ -43,8 +43,31 @@
   </nav>
 </header>
 
+<svg class="wipe" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path id="wipePath" d="M0 100 V100 H100 V100Z"/></svg>
+
 <main id="main">
-<div class="wrap page-head"><h1 id="page-title">Syrups</h1><p>Raspberry, vanilla and lime, each in a 100 cl bottle. One pump gives 7.5 ml; the guide below shows where to start for each cup size.</p></div>
+<section class="opening" id="top" aria-labelledby="title">
+  <h1 id="title"><span class="w" style="--i:0">Syrups</span></h1>
+  <div class="context">
+    <p>Raspberry, vanilla and lime, each in a 100 cl bottle. One pump gives 7.5 ml; the guide below shows where to start for each cup size.</p>
+    <p id="flavorDesc" style="margin-top:12px">Raspberry syrup made with real fruit and no artificial colors. It mixes easily, so a pump or two colors a soda, iced tea or cocktail.</p>
+  </div>
+
+  <div class="choice">
+    <h2 id="choose">Choose a flavor</h2>
+    <div class="flavors" role="group" aria-labelledby="choose" id="flavors"></div>
+  </div>
+
+  <div class="scene">
+    <canvas id="scene3d" tabindex="-1"></canvas>
+    <img class="still" src="img/syrups.webp" alt="" style="object-fit:contain">
+  </div>
+
+  <div class="action">
+    <a class="ts-button" href="kit.html">Build a sample kit</a>
+    <small>For cafés, bars and restaurants</small>
+  </div>
+</section>
 
 <section class="section" id="range" aria-labelledby="range-title">
   <div class="wrap">
@@ -82,5 +105,8 @@
 </footer>
 
 <script src="js/site.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<script type="module" src="scene3d.js"></script>
+<script>/* If the 3D module never starts (blocked or unsupported), fall back to the photo. */setTimeout(() => { const h = document.querySelector('.scene'); if (h && !h.classList.contains('is-3d')) h.classList.add('no-3d'); }, 6000);</script>
 </body>
 </html>
