@@ -2,7 +2,7 @@
 
 Static site for LQDO syrups. No build step.
 
-- `index.html`, `syrups.html`, `powders.html`, `recipes.html`, `kit.html`: the pages
+- `index.html`, `syrups.html`, `powders.html`, `recipes.html`, `trade.html`, `kit.html`, `privacy.html`: the pages
 - `css/site.css`, `js/site.js`: shared styles and script (each script block runs only where its markup exists)
 - `scene3d.js`: three.js product scene, bottle or 1 kg pouch per `data-pack` (vendored in `vendor/`, loaded through an import map)
 - `privacy.html`: privacy policy

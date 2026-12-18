@@ -398,6 +398,36 @@
     renderRecipes();
   }
 
+  // ---------- Trade: order planner ----------
+  // Case = 12 packs. Syrup drink counts use the dosing guide's 12 oz serve (3 pumps, 22.5 ml).
+  if ($('#calcForm')) {
+    const CASE = 12, SERVE_ML = 3 * PUMP_ML;
+    const sel = $('#calcProduct'), cases = $('#calcCases'), out = $('#calcOut');
+    sel.innerHTML = PRODUCTS.map(p => `<option value="${esc(p.n)}">${esc(p.n)} (${esc(p.s)})</option>`).join('');
+    const clampCases = () => { const n = Math.round(Number(cases.value)); return Number.isFinite(n) ? Math.min(200, Math.max(1, n)) : 1; };
+    const fmt = new Intl.NumberFormat('en-PH');
+    const renderCalc = () => {
+      const p = PRODUCTS.find(x => x.n === sel.value), n = clampCases(), packs = n * CASE;
+      const rows = [[fmt.format(packs), `${p.t === 'syrup' ? 'bottles' : 'pouches'} in ${n} case${n > 1 ? 's' : ''}`]];
+      if (p.t === 'syrup') {
+        rows.push([`${fmt.format(packs)} L`, 'of syrup']);
+        rows.push([`≈ ${fmt.format(Math.floor(packs * 1000 / SERVE_ML))}`, '12 oz drinks at 3 pumps each']);
+      } else {
+        rows.push([`${fmt.format(packs)} kg`, 'of drink powder']);
+      }
+      out.innerHTML = rows.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+    };
+    sel.addEventListener('change', renderCalc);
+    cases.addEventListener('input', renderCalc);
+    cases.addEventListener('blur', () => { cases.value = clampCases(); renderCalc(); });
+    $('#calcForm').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-step]'); if (!b) return;
+      cases.value = Math.min(200, Math.max(1, clampCases() + Number(b.dataset.step)));
+      renderCalc();
+    });
+    renderCalc();
+  }
+
   // ---------- Request form: validates, then posts to /api/kit ----------
   if ($('form.request')) {
     const form = $('form.request'), email = $('#email'), consent = $('#consent');
