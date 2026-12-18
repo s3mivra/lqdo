@@ -405,6 +405,22 @@ function init() {
   });
   drinkPivot.add(drink, settle, drinkTop.mesh, ...ice, cupGlass);
 
+  // ---------------- Evening mode ----------------
+  // On a dark ground the tinted shadow has to be deeper to read, the room light drops,
+  // and the rims carry more of the shape: a bar-counter look.
+  let evening = false;
+  const setEvening = (on) => {
+    evening = on;
+    floorMat.opacity = on ? 0.55 : 0.2;
+    scene.environmentIntensity = on ? 0.38 : 0.55;
+    key.intensity = on ? 2.6 : 3.1;
+    rimL.intensity = on ? 3.2 : 2.2;
+    rimR.intensity = on ? 2.6 : 1.8;
+    bounce.intensity = on ? 0.15 : 0.35;
+  };
+  setEvening(document.documentElement.dataset.theme === 'evening');
+  addEventListener('lqdo:theme', (e) => { setEvening(!!e.detail.evening); if (!running) frame(performance.now()); });
+
   // ---------------- State ----------------
   const state = {
     pack: host.dataset.pack || 'bottle', packTarget: host.dataset.pack || 'bottle', swap: 1,
@@ -507,7 +523,7 @@ function init() {
     baseMat.color.copy(state.color).lerp(new THREE.Color(1, 1, 1), 0.55);
     syrupMat.emissive.copy(state.color).multiplyScalar(0.12); // light passing through the syrup
     syrupMat.sheenColor.copy(state.color).offsetHSL(0, 0, 0.15);
-    floorMat.color.copy(state.color).multiplyScalar(0.25);
+    floorMat.color.copy(state.color).multiplyScalar(evening ? 0.06 : 0.25);
     stripMat.color.copy(state.color);
     syrupTopMat.color.copy(state.color).offsetHSL(0, 0, 0.04);
     pouchSide.color.copy(pouchColor).multiplyScalar(0.9);

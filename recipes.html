@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="fonts/figtree.css">
 <link rel="preload" href="fonts/oswald-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/site.css">
+<script>/* Evening mode before first paint: saved choice, else the system setting. */try{const t=localStorage.getItem("lqdo-theme");document.documentElement.dataset.theme=t||(matchMedia("(prefers-color-scheme: dark)").matches?"evening":"day")}catch{document.documentElement.dataset.theme="day"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -28,13 +29,16 @@
 <header class="top">
   <nav class="wrap" aria-label="Primary">
     <a class="brand" href="./" rel="home"><img src="img/logo-mark.png" alt="" width="28" height="44"><span>LQDO</span></a>
-    <ul class="links">
+    <div class="end">
+      <ul class="links">
       <li><a href="./">Home</a></li>
       <li><a href="syrups.html">Syrups</a></li>
       <li><a href="powders.html">Powders</a></li>
       <li><a href="recipes.html" aria-current="page">Recipes</a></li>
       <li><a href="kit.html">Sample kit<span class="kit-count" id="kitCount"></span></a></li>
-    </ul>
+      </ul>
+      <button class="theme-toggle" type="button" id="themeToggle" aria-label="Evening mode" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="half" d="M10 2a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
+    </div>
   </nav>
 </header>
 

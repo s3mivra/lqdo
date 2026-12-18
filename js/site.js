@@ -11,17 +11,17 @@
   // Colors sampled from the product photo. Claims are the ones printed on each label.
   const FLAVORS = [
     { name: 'Raspberry', pack: 'bottle', fill: 0.99, theme: '#fbf3f4',
-      color: '#da1221', field: '#c8143f', labelImg: 'img/label-raspberry.webp', ground: 'oklch(97.5% .012 15)', drink: '#f08aa0',
+      color: '#da1221', field: '#c8143f', labelImg: 'img/label-raspberry.webp', ground: 'oklch(97.5% .012 15)', groundEve: 'oklch(18% .035 15)', themeEve: '#22101a', drink: '#f08aa0',
       label: { title: 'RASPBERRY SYRUP', badges: ['REAL\nFRUIT', 'NO ARTIFICIAL\nCOLORS', 'MIXES\nEASILY'], color: '#c8143f' },
       powderDesc: 'Raspberry drink powder in a 1 kg pouch, the same flavor as the syrup. Mix it into milk, water or a blended drink.',
       desc: 'Raspberry syrup made with real fruit and no artificial colors. It mixes easily, so a pump or two colors a soda, iced tea or cocktail.' },
     { name: 'Vanilla', pack: 'bottle', fill: 0.99, theme: '#fcf6ef',
-      color: '#f69406', field: '#a65a06', labelImg: 'img/label-vanilla.webp', ground: 'oklch(97.8% .012 70)', drink: '#e9c79d',
+      color: '#f69406', field: '#a65a06', labelImg: 'img/label-vanilla.webp', ground: 'oklch(97.8% .012 70)', groundEve: 'oklch(18% .03 60)', themeEve: '#211810', drink: '#e9c79d',
       label: { title: 'VANILLA SYRUP', badges: ['NATURAL\nFLAVOR', 'VERSATILE\nUSE', 'BARISTA\nREADY'], color: '#d07a12' },
       powderDesc: 'Vanilla drink powder in a 1 kg pouch, the same flavor as the syrup. Mix it into milk, water or a blended drink.',
       desc: 'Vanilla syrup with natural flavor. It is barista ready for lattes and versatile enough for cold drinks.' },
     { name: 'Lime', pack: 'bottle', fill: 0.99, theme: '#f7f9ef',
-      color: '#a7c903', field: '#4c770d', labelImg: 'img/label-lime.webp', ground: 'oklch(97.8% .015 120)', drink: '#d6eb9a',
+      color: '#a7c903', field: '#4c770d', labelImg: 'img/label-lime.webp', ground: 'oklch(97.8% .015 120)', groundEve: 'oklch(18% .03 125)', themeEve: '#161e10', drink: '#d6eb9a',
       label: { title: 'LIME SYRUP', badges: ['REAL\nCITRUS', 'NO ARTIFICIAL\nFLAVORS', 'PERFECT\nFOR DRINKS'], color: '#6a9a1b' },
       powderDesc: 'Lime drink powder in a 1 kg pouch, the same flavor as the syrup. Mix it into water, soda or a blended drink.',
       desc: 'Lime syrup made with real citrus and no artificial flavors, for sodas, coolers and cocktails.' },
@@ -91,14 +91,35 @@
   const startFlavor = (() => { try { return Math.max(0, FLAVORS.findIndex(f => f.name === sessionStorage.getItem(FLAVOR_KEY))); } catch { return 0; } })();
   const flavorsEl = $('#flavors');
   if (flavorsEl) flavorsEl.innerHTML = FLAVORS.map((f, i) => `<button class="flavor" type="button" data-i="${i}" aria-pressed="${i === startFlavor}" style="--sw:${f.color}"><i></i>${esc(f.name)}</button>`).join('');
+  // ---------- Evening mode: darker grounds for bars, remembered per browser ----------
+  const THEME_KEY = 'lqdo-theme';
+  const isEvening = () => root.dataset.theme === 'evening';
+  let currentFlavor = null;
   const applyFlavor = (f) => {
-    for (const [k, v] of Object.entries({ ground: f.ground, color: f.color, field: f.field })) root.style.setProperty(`--${k}`, v);
-    $('meta[name=theme-color]').content = f.theme;
+    currentFlavor = f;
+    const eve = isEvening();
+    for (const [k, v] of Object.entries({ ground: eve ? f.groundEve : f.ground, color: f.color, field: f.field })) root.style.setProperty(`--${k}`, v);
+    $('meta[name=theme-color]').content = eve ? f.themeEve : f.theme;
     const desc = $('#flavorDesc');
     if (desc) desc.textContent = PAGE_PACK === 'pouch' ? f.powderDesc : f.desc;
     try { sessionStorage.setItem(FLAVOR_KEY, f.name); } catch { /* storage unavailable */ }
     dispatchEvent(new CustomEvent('lqdo:flavor', { detail: { color: f.color, field: f.field, drink: f.drink, fill: f.fill, label: f.label, labelImg: f.labelImg, pack: PAGE_PACK, name: f.name } }));
   };
+  const setTheme = (eve) => {
+    root.dataset.theme = eve ? 'evening' : 'day';
+    try { localStorage.setItem(THEME_KEY, root.dataset.theme); } catch { /* storage unavailable */ }
+    const t = $('#themeToggle');
+    if (t) { t.setAttribute('aria-pressed', String(eve)); t.title = eve ? 'Switch to daytime' : 'Switch to evening'; }
+    if (currentFlavor) applyFlavor(currentFlavor);
+    dispatchEvent(new CustomEvent('lqdo:theme', { detail: { evening: eve } }));
+  };
+  $('#themeToggle')?.addEventListener('click', () => setTheme(!isEvening()));
+  $('#themeToggle')?.setAttribute('aria-pressed', String(isEvening()));
+  // Follow the system setting live, until the visitor picks a mode themselves.
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let saved = null; try { saved = localStorage.getItem(THEME_KEY); } catch { /* ignore */ }
+    if (!saved) { setTheme(e.matches); try { localStorage.removeItem(THEME_KEY); } catch { /* ignore */ } }
+  });
   let busy = false;
   // Wait a frame so the 3D module has its listener before the first flavor event.
   requestAnimationFrame(() => applyFlavor(FLAVORS[startFlavor]));

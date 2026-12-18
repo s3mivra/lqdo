@@ -64,7 +64,7 @@ button{font:inherit;color:inherit}
 .flavor{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 12px;border-radius:22px;border:0;background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;font-weight:500;white-space:nowrap;transition:box-shadow .2s,background .2s,color .2s}
 .flavor i{width:14px;height:14px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px oklch(0% 0 0 / .15)}
 .flavor:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
-.flavor[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
+.flavor[aria-pressed="true"]{background:var(--ink);color:var(--ground);box-shadow:none}
 .scene{grid-area:scene;position:relative;min-height:min(70svh,620px);align-self:stretch}
 .scene canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s var(--ease);cursor:grab;touch-action:pan-y}
 .scene canvas:active{cursor:grabbing}
@@ -227,3 +227,38 @@ footer nav{display:flex;gap:20px;flex-wrap:wrap}
 .pouches .item svg{margin:0 auto 6px;display:block}
 @media (max-width:640px){.pouches{grid-template-columns:1fr}}
 @media (max-width:640px){.links{gap:0}.links a{padding-inline:8px}}
+
+/* ---------- Evening: the darker version for bars ----------
+   Set on <html data-theme="evening"> before first paint (inline script in each page head).
+   The flavor ground comes from the script too, so only the neutral tokens change here. */
+.theme-toggle{display:inline-grid;place-items:center;width:44px;height:44px;flex:none;border:0;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px var(--line);cursor:pointer;color:var(--ink)}
+.theme-toggle:hover{background:var(--line)}
+.theme-toggle svg{width:20px;height:20px}
+.top nav{gap:10px}
+.top .end{display:flex;align-items:center;gap:6px}
+html[data-theme="evening"]{
+  --ink:#f3eee8;
+  --ink-2:#bcb3b0;
+  --surface:color-mix(in oklch,var(--ground),#fff 7%);
+  --line:rgb(255 255 255 / .16);
+  --brand-text:#8eaaff;
+  --ground:oklch(18% .035 15);
+  color-scheme:dark;
+}
+html[data-theme="evening"] .brand{color:var(--brand-text)}
+html[data-theme="evening"] .brand img{filter:brightness(1.75) saturate(.85)}
+html[data-theme="evening"] .theme-toggle svg .half{transform:rotate(180deg);transform-origin:center}
+/* The product photo sits on a white studio plate in both modes, so the plate keeps light-mode ink. */
+.lineup{--ink:#141418;--ink-2:#4a4a52;--line:rgb(20 20 24 / .14);color:var(--ink)}
+html[data-theme="evening"] .field input{border-color:rgb(255 255 255 / .35)}
+html[data-theme="evening"] .err{color:oklch(78% .13 28)}
+/* Phones: logo and mode switch on the first row, the page links on a full-width row below. */
+@media (max-width:640px){
+  .top nav{flex-wrap:wrap;row-gap:0;padding-top:8px}
+  .top .end{display:contents}
+  .top .links{order:3;width:100%;justify-content:space-between;gap:0;border-top:1px solid var(--line)}
+  .links a{padding-inline:6px;font-size:15px}
+  .top nav{min-height:0}
+  .brand{min-height:48px}
+  .theme-toggle{margin-left:auto}
+}
